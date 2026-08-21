@@ -1,0 +1,33 @@
+[package]
+name = "fort-budget"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+# A measurement harness, never deployed. `lib` only — no cdylib, so it never
+# reaches `build.sh` or the WASM size budget.
+crate-type = ["lib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fort-common = { workspace = true }
+fort-interfaces = { workspace = true }
+
+[dev-dependencies]
+fort-testkit = { workspace = true }
+blend-supply-adapter = { workspace = true }
+fort-vault = { path = "../../contracts/fort-vault", version = "0.1.0" }
+# The tier-3 fixtures, reused rather than rebuilt. `Strict` and `Levered`
+# already wire every contract against the real adapters, which is exactly the
+# shape a per-entry-point measurement has to be taken on; a second copy of that
+# wiring would drift from it and quietly measure a different protocol.
+fort-auth = { path = "../auth", version = "0.1.0" }
+fort-swap-router = { path = "../../contracts/fort-swap-router", version = "0.1.0" }
+fort-strategy-executor = { path = "../../contracts/fort-strategy-executor", version = "0.1.0" }
+fort-cross-chain-router = { path = "../../contracts/fort-cross-chain-router", version = "0.1.0" }
+leverage-executor = { path = "../../contracts/leverage-executor", version = "0.1.0" }
+exit-executor = { path = "../../contracts/exit-executor", version = "0.1.0" }

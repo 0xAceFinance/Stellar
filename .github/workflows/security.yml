@@ -1,0 +1,55 @@
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Advisories land continuously. A dependency that was clean at merge is not
+    # clean forever, so this runs weekly regardless of commits.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  audit:
+    name: cargo audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@cargo-audit
+      # Blocking. A known advisory in a dependency of a protocol handling user
+      # funds is not something to merge past.
+      - run: cargo audit --deny warnings
+
+  deny:
+    name: cargo deny
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check bans licenses sources advisories
+
+  scout:
+    name: soroban static analysis (scout)
+    runs-on: ubuntu-latest
+    # NON-BLOCKING, deliberately.
+    #
+    # CoinFabrik Scout is the Soroban-specific linter identified in Phase 0.
+    # RESEARCH.md `## UNVERIFIED` records that its behaviour on soroban-sdk 27
+    # has not been confirmed. Gating merges on a tool whose false-positive rate
+    # against this SDK version is unknown would train the team to ignore it.
+    #
+    # Promote to blocking once Phase 10 has triaged a full run and the baseline
+    # is clean. That promotion is a tracked deliverable, not a maybe.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Scout
+        run: cargo install cargo-scout-audit --locked
+      - name: Run Scout
+        run: cargo scout-audit

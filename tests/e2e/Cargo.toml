@@ -1,0 +1,16 @@
+[package]
+name = "fort-e2e"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+# The CLI harness. No soroban-sdk dependency at all: these tests talk to a live
+# network through the `stellar` binary, exactly as an operator would, so nothing
+# here can accidentally assert against the in-process host instead.
+crate-type = ["lib"]
+doctest = false
+
+[dependencies]

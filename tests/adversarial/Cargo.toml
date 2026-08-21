@@ -1,0 +1,35 @@
+[package]
+name = "fort-adversarial"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+# A test harness, never deployed.
+crate-type = ["lib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fort-common = { workspace = true }
+fort-interfaces = { workspace = true }
+fort-testkit = { workspace = true }
+fort-vault = { workspace = true }
+sep56-vault-adapter = { path = "../../contracts/adapters/sep56-vault-adapter", version = "0.1.0" }
+fort-swap-router = { path = "../../contracts/fort-swap-router", version = "0.1.0" }
+fort-cross-chain-router = { path = "../../contracts/fort-cross-chain-router", version = "0.1.0" }
+bridge-adapter = { path = "../../contracts/adapters/bridge-adapter", version = "0.1.0" }
+soroswap-adapter = { path = "../../contracts/adapters/soroswap-adapter", version = "0.1.0" }
+
+[dev-dependencies]
+fort-integration = { path = "../integration", version = "0.1.0" }
+fort-storage = { path = "../storage", version = "0.1.0" }
+# The strict-auth fixtures. Tier 3 asserts which signatures a call needs; this
+# tier asks what somebody holding the wrong one — or a stolen right one — can do.
+fort-auth = { path = "../auth", version = "0.1.0" }
+fort-strategy-executor = { path = "../../contracts/fort-strategy-executor", version = "0.1.0" }
+leverage-executor = { path = "../../contracts/leverage-executor", version = "0.1.0" }
+exit-executor = { path = "../../contracts/exit-executor", version = "0.1.0" }
+blend-supply-adapter = { workspace = true }

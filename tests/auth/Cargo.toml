@@ -1,0 +1,32 @@
+[package]
+name = "fort-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+# A test harness, never deployed. `lib` only — no cdylib, so it never reaches
+# build.sh or the WASM size budget.
+crate-type = ["lib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fort-common = { workspace = true }
+fort-interfaces = { workspace = true }
+fort-testkit = { workspace = true }
+fort-vault = { workspace = true }
+fort-swap-router = { path = "../../contracts/fort-swap-router", version = "0.1.0" }
+fort-strategy-executor = { path = "../../contracts/fort-strategy-executor", version = "0.1.0" }
+fort-cross-chain-router = { path = "../../contracts/fort-cross-chain-router", version = "0.1.0" }
+blend-supply-adapter = { workspace = true }
+soroswap-adapter = { path = "../../contracts/adapters/soroswap-adapter", version = "0.1.0" }
+sep56-vault-adapter = { path = "../../contracts/adapters/sep56-vault-adapter", version = "0.1.0" }
+bridge-adapter = { path = "../../contracts/adapters/bridge-adapter", version = "0.1.0" }
+leverage-executor = { path = "../../contracts/leverage-executor", version = "0.1.0" }
+exit-executor = { path = "../../contracts/exit-executor", version = "0.1.0" }
+blend-flashloan-adapter = { path = "../../contracts/adapters/blend-flashloan-adapter", version = "0.1.0" }
+blend-flash-receiver = { path = "../../contracts/adapters/blend-flash-receiver", version = "0.1.0" }
+blend-strategy-adapter = { path = "../../contracts/adapters/blend-strategy-adapter", version = "0.1.0" }

@@ -1,0 +1,10 @@
+# Pinned so every developer and CI runner produces byte-identical WASM.
+# Must stay in sync with `rust-version` in the workspace Cargo.toml.
+#
+# Target is wasm32v1-none, not wasm32-unknown-unknown. Verified installed in
+# RESEARCH.md §1.
+[toolchain]
+channel = "1.96.0"
+components = ["rustfmt", "clippy", "rust-src"]
+targets = ["wasm32v1-none"]
+profile = "minimal"

@@ -1,0 +1,26 @@
+[package]
+name = "fort-vault"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+fort-common = { workspace = true }
+fort-interfaces = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fort-testkit = { workspace = true }
+# Dev-only: the vault must never link an adapter in a deployed artifact —
+# adapters are reached through the registry at runtime. The tests drive real
+# adapters rather than a stand-in, so both venue classes are here: a position
+# venue (Blend) and a token-issuing one (SEP-56).
+blend-supply-adapter = { workspace = true }
+sep56-vault-adapter = { path = "../adapters/sep56-vault-adapter", version = "0.1.0" }

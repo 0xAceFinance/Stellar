@@ -1,0 +1,59 @@
+# cargo-deny policy.
+#
+# Three things this enforces, in order of how much they matter here:
+#   1. advisories — no known-vulnerable or unmaintained dependency
+#   2. bans       — no duplicate versions of a crate; duplicates in a WASM build
+#                   are dead weight against a 131,072-byte cap
+#   3. licenses   — nothing that conflicts with Apache-2.0 distribution
+
+[graph]
+targets = [
+  { triple = "wasm32v1-none" },
+  { triple = "x86_64-unknown-linux-gnu" },
+  { triple = "aarch64-apple-darwin" },
+]
+all-features = false
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = [
+  # `paste` unmaintained. Build-time proc-macro, never reaches the WASM.
+  # paste <- ark-ff <- ark-bls12-381 <- soroban-env-host <- soroban-sdk.
+  # Rationale and review trigger in .cargo/audit.toml — keep the two in sync.
+  "RUSTSEC-2024-0436",
+]
+
+[licenses]
+version = 2
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "MIT",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Zlib",
+  "CC0-1.0",
+  "MPL-2.0",
+]
+confidence-threshold = 0.9
+
+[bans]
+# Warn rather than deny: the soroban-sdk dependency tree carries duplicates we
+# do not control. Denying would block on someone else's Cargo.toml. Revisit once
+# the tree is understood — recorded so it is a decision, not an oversight.
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+deny = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# Blend's flash-loan callback trait comes from a git dependency, not crates.io
+# (RESEARCH.md §6.1). Allowed explicitly and pinned by rev at the use site.
+allow-git = [
+  "https://github.com/xycloo/xycloans",
+]

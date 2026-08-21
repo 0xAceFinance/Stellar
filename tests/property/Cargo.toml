@@ -1,0 +1,26 @@
+[package]
+name = "fort-property"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+# A test harness, never deployed. `lib` only — no cdylib, so it never reaches
+# `build.sh` or the WASM size budget.
+crate-type = ["lib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fort-common = { workspace = true }
+fort-interfaces = { workspace = true }
+proptest = { workspace = true }
+
+[dev-dependencies]
+fort-testkit = { workspace = true }
+fort-integration = { path = "../integration", version = "0.1.0" }
+fort-vault = { workspace = true }
+fort-swap-router = { path = "../../contracts/fort-swap-router", version = "0.1.0" }
+fort-strategy-executor = { path = "../../contracts/fort-strategy-executor", version = "0.1.0" }

@@ -1,0 +1,28 @@
+[package]
+name = "fort-integration"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+# A test harness, never deployed. `lib` only — no cdylib, so it never reaches
+# build.sh or the WASM size budget.
+crate-type = ["lib"]
+doctest = false
+
+[dev-dependencies]
+blend-supply-adapter = { workspace = true }
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fort-common = { workspace = true }
+fort-interfaces = { workspace = true }
+fort-testkit = { workspace = true }
+fort-vault = { workspace = true }
+fort-swap-router = { path = "../../contracts/fort-swap-router", version = "0.1.0" }
+fort-strategy-executor = { path = "../../contracts/fort-strategy-executor", version = "0.1.0" }
+blend-supply-adapter = { workspace = true }
+soroswap-adapter = { path = "../../contracts/adapters/soroswap-adapter", version = "0.1.0" }
+sep56-vault-adapter = { path = "../../contracts/adapters/sep56-vault-adapter", version = "0.1.0" }

@@ -1,0 +1,13 @@
+# Rust's output directory
+target
+
+# Local settings
+.soroban
+.stellar
+
+# Build artifacts
+*.wasm
+lcov.info
+
+# macOS
+.DS_Store

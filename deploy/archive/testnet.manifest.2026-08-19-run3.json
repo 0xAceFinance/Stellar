@@ -1,0 +1,31 @@
+{
+  "network": "testnet",
+  "deployed_at_ledger": "unknown",
+  "owner": "GDYNO26UF3CKKGOYCAQCLDOFJ4ANDGELO4UD6LS2CKWP6LRDKU5WKHJT",
+  "keeper": "GCUJTNOAUMO4I4CISRYJA2FSMPRFHZP3MAHGMUM7S3ZNCHZ22QL5H424",
+  "base_asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "contracts": {
+    "fort-vault": "CCG72QP75BNBXWFNGOA5BZSGOM3MQPXQOKSSNFCDTJ3J6B32EAIHHLKU",
+    "fort-swap-router": "CDR7PWTMRCWOECER56WGENGFQBHO3EXHDLCQANKXGAZRQBLLEZQUKEIE",
+    "fort-strategy-executor": "CAKUXOCP4DWG7PFKQUF6IHPLQS3HC5TE7MH4LQXR5N5VN6Y5J3CUATQR",
+    "fort-cross-chain-router": "CB66TWJGE4QAFXJ7WS7JOFUBLGTQVBEJJMNEPFXLG2KJHJXOSTUAMTAJ",
+    "leverage-executor": "",
+    "exit-executor": ""
+  },
+  "adapters": [
+    {"venue":"sep56","caller":"vault","id":"CAXVRCON3TZXUZKI5MQWNTAZ5KJ3FURN7GZWNBNRUP67XGRYFC3XR6X2","target":"CBMVK2JK6NTOT2O4HNQAIQFJY232BHKGLIMXDVQVHIIZKDACXDFZDWHN"},
+    {"venue":"sep56","caller":"swap-router","id":"CBOUNBCVWBBLCKVNRCC56UDKNRGJJ4KTYXMS5CX6T2MN3FJDMRGR4SP3","target":"CBMVK2JK6NTOT2O4HNQAIQFJY232BHKGLIMXDVQVHIIZKDACXDFZDWHN"},
+    {"venue":"soroswap","caller":"swap-router","id":"CAWRSIO3EI7GCQLARHHC64NUR5ZE3LWNWYJRDAINEG7QB4SE2NZADGA3","target":"CBCFTQSPDBAIZ6R6PJQKSQWKNKWH2QIV3I4J72SHWBIK3ADRRAM5A6GD"},
+    {"venue":"soroswap","caller":"executor","id":"CBUIBC2SOTJQP5FZJC5U6374A75KLFB3M7JTFVZ65WWEPYXEY2VVW34Q","target":"CBCFTQSPDBAIZ6R6PJQKSQWKNKWH2QIV3I4J72SHWBIK3ADRRAM5A6GD"}
+  ],
+  "flash": {
+    "leverage": {"receiver": "", "adapter": "", "swap": ""},
+    "exit": {"receiver": "", "adapter": "", "swap": ""}
+  },
+  "skipped": [
+    "no FORT_BLEND_POOL — both flash executors and every Blend leg are skipped",
+    "no FORT_ALLBRIDGE — the cross-chain router deploys but cannot bridge",
+    "bridge adapter CDOJFWUJDW36OPB77B7FI2URY2ZZ34SUXD4N6LVXRGLVHIQSSJVAQL27 deployed with NO bridge allowlisted",
+    "flash executors not deployed — they need both a Blend pool and a Soroswap router"
+  ]
+}

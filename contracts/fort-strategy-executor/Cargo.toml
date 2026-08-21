@@ -1,0 +1,27 @@
+[package]
+name = "fort-strategy-executor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+fort-common = { workspace = true }
+fort-interfaces = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fort-testkit = { workspace = true }
+# Dev-only: adapters are reached through the registry at runtime and must never
+# be linked into a deployed artifact. Steps run against real adapters — a swap
+# venue, a position venue and the collateral/debt venue — because a stand-in
+# would make every link in a chained strategy look sound.
+blend-supply-adapter = { workspace = true }
+blend-strategy-adapter = { path = "../adapters/blend-strategy-adapter", version = "0.1.0" }
+soroswap-adapter = { path = "../adapters/soroswap-adapter", version = "0.1.0" }

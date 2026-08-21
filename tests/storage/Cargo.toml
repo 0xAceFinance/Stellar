@@ -1,0 +1,28 @@
+[package]
+name = "fort-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+# A test harness, never deployed.
+crate-type = ["lib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fort-common = { workspace = true }
+fort-interfaces = { workspace = true }
+fort-testkit = { workspace = true }
+fort-integration = { path = "../integration", version = "0.1.0" }
+fort-vault = { workspace = true }
+fort-swap-router = { path = "../../contracts/fort-swap-router", version = "0.1.0" }
+fort-strategy-executor = { path = "../../contracts/fort-strategy-executor", version = "0.1.0" }
+fort-cross-chain-router = { path = "../../contracts/fort-cross-chain-router", version = "0.1.0" }
+bridge-adapter = { path = "../../contracts/adapters/bridge-adapter", version = "0.1.0" }
+blend-flash-receiver = { path = "../../contracts/adapters/blend-flash-receiver", version = "0.1.0" }
+blend-flashloan-adapter = { path = "../../contracts/adapters/blend-flashloan-adapter", version = "0.1.0" }
+soroswap-adapter = { path = "../../contracts/adapters/soroswap-adapter", version = "0.1.0" }
+leverage-executor = { path = "../../contracts/leverage-executor", version = "0.1.0" }

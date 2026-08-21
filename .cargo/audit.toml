@@ -1,0 +1,26 @@
+# cargo-audit configuration.
+#
+# Lives here so a local `cargo audit` behaves identically to CI. A gate that
+# only fails in CI is a gate developers learn to route around.
+
+[advisories]
+ignore = [
+  # RUSTSEC-2024-0436 — `paste` is unmaintained.
+  #
+  # Not a vulnerability; the advisory is "no longer maintained" (2024-10-07).
+  #
+  # Dependency path, entirely outside our control:
+  #   paste <- ark-ff <- ark-bls12-381 <- soroban-env-host <- soroban-sdk
+  #
+  # It is a proc-macro, so it runs at build time and no part of it reaches the
+  # deployed WASM. Nothing we can do but wait for the Arkworks crates to drop it.
+  #
+  # REVIEW: re-check on every soroban-sdk bump. Delete this entry the moment the
+  # dependency disappears; do not let it become permanent furniture.
+  "RUSTSEC-2024-0436",
+]
+
+# Everything else stays blocking. Unmaintained is tolerable when it is a
+# build-time proc-macro we do not control; a real vulnerability is not.
+informational_warnings = ["unmaintained", "unsound", "notice"]
+severity_threshold = "low"

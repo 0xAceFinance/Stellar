@@ -1,0 +1,30 @@
+{
+  "network": "testnet",
+  "deployed_at_ledger": "unknown",
+  "owner": "GDYNO26UF3CKKGOYCAQCLDOFJ4ANDGELO4UD6LS2CKWP6LRDKU5WKHJT",
+  "keeper": "GCUJTNOAUMO4I4CISRYJA2FSMPRFHZP3MAHGMUM7S3ZNCHZ22QL5H424",
+  "base_asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "contracts": {
+    "fort-vault": "CBKO3WNLTDH4C2JLH4GWME7U2TMY2DDKXSQKWCPI7VYMJ6VWHMVIOIT5",
+    "fort-swap-router": "CAU4Q3FXC6HR75LFL6JRQJ7UCZH6RCWX5T35WW2RWUIXFCXDJ33OGRPV",
+    "fort-strategy-executor": "CDSWO2OR2GTVPVYUPVSQXG7RBKHJW3MGMCH4AXQPOFXJ66Y55PSV4HCR",
+    "fort-cross-chain-router": "CBJSUFR74DZ6C7CA6STKJ2LO57WROHCB44WPUASAPKGMTWY2DZKNPYLZ",
+    "leverage-executor": "",
+    "exit-executor": ""
+  },
+  "adapters": [
+    {"venue":"aqua","caller":"executor","id":"CCMNCIMFTBFOHUV3FJPPESXDWBHKJLAKROZ2FSG5YDL6UNHTIBW4MP6D","target":"CBCFTQSPDBAIZ6R6PJQKSQWKNKWH2QIV3I4J72SHWBIK3ADRRAM5A6GD","pool_index":"b2e02fcfca6c96f8ad5cbd84e7784a777b36d9c96a2459402c4f458462aab7f0"}
+  ],
+  "flash": {
+    "leverage": {"receiver": "", "adapter": "", "swap": ""},
+    "exit": {"receiver": "", "adapter": "", "swap": ""}
+  },
+  "skipped": [
+    "no FORT_SOROSWAP_ROUTER — every swap leg is unreachable",
+    "no FORT_SEP56_VAULT — the share-vault legs are unreachable",
+    "no FORT_BLEND_POOL — both flash executors and every Blend leg are skipped",
+    "no FORT_ALLBRIDGE — the cross-chain router deploys but cannot bridge",
+    "bridge adapter CCJH5PWZIGEU43NYBTYAYSG7KQTLGYMS5FVRPTTOVV5RUMV32TYNAXHY deployed with NO bridge allowlisted",
+    "flash executors not deployed — they need both a Blend pool and a Soroswap router"
+  ]
+}

@@ -1,0 +1,24 @@
+[package]
+name = "exit-executor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+fort-common = { workspace = true }
+fort-interfaces = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+fort-testkit = { workspace = true }
+blend-flashloan-adapter = { path = "../adapters/blend-flashloan-adapter", version = "0.1.0" }
+blend-flash-receiver = { path = "../adapters/blend-flash-receiver", version = "0.1.0" }
+soroswap-adapter = { path = "../adapters/soroswap-adapter", version = "0.1.0" }
+leverage-executor = { path = "../leverage-executor", version = "0.1.0" }
