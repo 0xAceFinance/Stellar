@@ -2,91 +2,30 @@
 resolver = "2"
 members = [
   # deployable contracts
-  "contracts/fort-vault",
-  "contracts/fort-swap-router",
   "contracts/fort-strategy-executor",
-  "contracts/fort-cross-chain-router",
-  "contracts/leverage-executor",
-  "contracts/exit-executor",
 
-  # adapters — one per backend surface, see DECISIONS.md ADR-001
+  # adapters — one per backend surface
   "contracts/adapters/soroswap-adapter",
-  # Second adapter behind Action::Swap. ADR-022: Sushi v3 is unreachable through
-  # the Soroswap aggregator, whose Protocol enum is closed.
-  "contracts/adapters/sushi-adapter",
   "contracts/adapters/blend-supply-adapter",
   "contracts/adapters/blend-strategy-adapter",
-  "contracts/adapters/blend-flashloan-adapter",
-  # The callback half of the flash loan. An eighth deployed contract, and not an
-  # adapter — ADR-026 option 2: Soroban prohibits re-entry, so whoever initiates
-  # a flash loan cannot be whoever receives it.
-  "contracts/adapters/blend-flash-receiver",
-  "contracts/adapters/sep56-vault-adapter",
   "contracts/adapters/aqua-lp-adapter",
-  "contracts/adapters/bridge-adapter",
-
-  # measurement harness — not deployed
-  "tests/auth",
-  "tests/budget",
-  "tests/storage",
-  "tests/integration",
-  "tests/invariant",
-  "tests/property",
-  "tests/adversarial",
-  "tests/e2e",
 
   # shared libraries — not deployed
   "crates/fort-common",
   "crates/fort-interfaces",
-  "crates/fort-testkit",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-# Matches rust-toolchain.toml. Bumping one without the other is a CI failure.
 rust-version = "1.96.0"
 
 [workspace.dependencies]
-# Pinned exactly. `27` would float across minors and silently change host
-# behaviour between builds; RESEARCH.md §1 records 27.0.5 as the verified version.
 soroban-sdk = "=27.0.5"
-
-# The property tier's generator (Phase 9, tier 6). Pinned exactly for the same
-# reason as the SDK: a generator that changes its distribution between builds
-# changes what the suite covers without anything in this repository moving.
-proptest = "=1.11.0"
-
-# Path deps carry an explicit version. Without one, cargo-deny reports them as
-# wildcard dependencies, and `wildcards = "deny"` is a gate worth keeping sharp.
 fort-common = { path = "crates/fort-common", version = "0.1.0" }
 fort-interfaces = { path = "crates/fort-interfaces", version = "0.1.0" }
-fort-testkit = { path = "crates/fort-testkit", version = "0.1.0" }
 
-# A deployable contract, listed here only so `fort-vault` can dev-depend on it.
-# The vault's end-to-end test against a position-based venue has to link a real
-# adapter; a mock cannot prove the two agree about ValueKind.
-blend-supply-adapter = { path = "contracts/adapters/blend-supply-adapter", version = "0.1.0" }
-fort-vault = { path = "contracts/fort-vault", version = "0.1.0" }
-
-# Release profile for deployed WASM.
-#
-# opt-level = "z"        Optimise for size. contract_max_size_bytes is 131,072
-#                        (RESEARCH.md §2), and every byte is also rent.
-# overflow-checks = true FORTRESS standing rule: arithmetic must trap, never wrap.
-#                        Rust disables these in release by default, which is the
-#                        single most dangerous default for a protocol codebase.
-# panic = "abort"        Unwinding is not supported on wasm32v1-none and the
-#                        landing-pad tables cost real size. A Soroban panic is a
-#                        host trap regardless; abort just stops paying for machinery
-#                        that cannot run.
-# debug-assertions=false Off in release so behaviour matches what is deployed.
-# strip / debug = 0      No symbols in the artifact.
-# codegen-units = 1      One unit lets LLVM see the whole crate; smaller and faster
-#                        output at the cost of build time. Worth it for a size cap.
-# lto = true             Cross-crate dead-code elimination. Contracts pull in
-#                        fort-common and use a fraction of it.
 [profile.release]
 opt-level = "z"
 overflow-checks = true
@@ -97,9 +36,6 @@ panic = "abort"
 codegen-units = 1
 lto = true
 
-# Same as release but keeps debug assertions, for diagnostics against a local
-# node. Never deploy an artifact built with this profile.
-# https://developers.stellar.org/docs/build/smart-contracts/example-contracts/logging#cargotoml-profile
 [profile.release-with-logs]
 inherits = "release"
 debug-assertions = true

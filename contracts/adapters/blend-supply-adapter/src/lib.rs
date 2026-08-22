@@ -40,9 +40,8 @@ use soroban_sdk::{
     Val, Vec,
 };
 
-/// Blend `RequestType` discriminants, from the deployed enum (RESEARCH.md §6.1).
+/// Blend `RequestType` discriminant for Supply.
 pub const REQ_SUPPLY: u32 = 0;
-pub const REQ_WITHDRAW: u32 = 1;
 
 /// Mirrors Blend's `Request`.
 #[contracttype]
@@ -233,7 +232,7 @@ impl FortAdapter for BlendSupplyAdapter {
     fn caps(env: Env) -> AdapterCaps {
         AdapterCaps {
             auth_class: AuthClass::DirectReceiver,
-            actions: vec![&env, Action::Supply, Action::Withdraw],
+            actions: vec![&env, Action::Supply],
             version: 1,
         }
     }
@@ -242,10 +241,7 @@ impl FortAdapter for BlendSupplyAdapter {
     ///
     /// A **supply** produces no transferable token, so `min_out` is checked
     /// against the increase in the user's Blend position, read from the pool
-    /// before and after. A **withdraw** does pay out a token, so it is checked
-    /// against the beneficiary's token balance delta.
-    ///
-    /// Either way the measurement is the adapter's own, not the pool's report.
+    /// before and after.
     fn execute(
         env: Env,
         caller: Address,
@@ -265,66 +261,31 @@ impl FortAdapter for BlendSupplyAdapter {
         base::require_venue(&env, &pool)?;
         math::require_positive(amount).map_err(|_| AdapterError::AmountConversion)?;
 
+        if action != Action::Supply {
+            return Err(AdapterError::UnsupportedAction);
+        }
+
         let client = BlendPoolClient::new(&env, &pool);
-        let token = soroban_sdk::token::TokenClient::new(&env, &token_in);
 
-        let (kind, produced) = match action {
-            Action::Supply => {
-                let before = Self::supplied(&env, &pool, &beneficiary, &token_in);
+        let before = Self::supplied(&env, &pool, &beneficiary, &token_in);
 
-                Self::authorize_pull(&env, &token_in, &pool, amount);
-                client.submit(
-                    &beneficiary,                    // from: the user owns the position (ADR-004)
-                    &env.current_contract_address(), // spender: this adapter holds the tokens
-                    &beneficiary,                    // to: anything paid out goes to the user
-                    &vec![
-                        &env,
-                        Request {
-                            request_type: REQ_SUPPLY,
-                            address: token_in.clone(),
-                            amount,
-                        },
-                    ],
-                );
+        Self::authorize_pull(&env, &token_in, &pool, amount);
+        client.submit(
+            &beneficiary,                    // from: the user owns the position (ADR-004)
+            &env.current_contract_address(), // spender: this adapter holds the tokens
+            &beneficiary,                    // to: anything paid out goes to the user
+            &vec![
+                &env,
+                Request {
+                    request_type: REQ_SUPPLY,
+                    address: token_in.clone(),
+                    amount,
+                },
+            ],
+        );
 
-                let after = Self::supplied(&env, &pool, &beneficiary, &token_in);
-                // A position, not a token. Reported as such so the caller skips
-                // a balance check that would measure nothing — and so it knows
-                // this number is the adapter's word, not its own measurement.
-                (
-                    ValueKind::Position,
-                    after.checked_sub(before).ok_or(AdapterError::ZeroOutput)?,
-                )
-            }
-            Action::Withdraw => {
-                let before = token.balance(&beneficiary);
-
-                client.submit(
-                    &beneficiary,
-                    &env.current_contract_address(),
-                    &beneficiary,
-                    &vec![
-                        &env,
-                        Request {
-                            request_type: REQ_WITHDRAW,
-                            address: token_in.clone(),
-                            amount,
-                        },
-                    ],
-                );
-
-                // A withdraw does pay out a real token, so this leg is
-                // measurable by the caller too.
-                (
-                    ValueKind::Token,
-                    token
-                        .balance(&beneficiary)
-                        .checked_sub(before)
-                        .ok_or(AdapterError::ZeroOutput)?,
-                )
-            }
-            _ => return Err(AdapterError::UnsupportedAction),
-        };
+        let after = Self::supplied(&env, &pool, &beneficiary, &token_in);
+        let produced = after.checked_sub(before).ok_or(AdapterError::ZeroOutput)?;
 
         if produced == 0 {
             return Err(AdapterError::ZeroOutput);
@@ -346,12 +307,7 @@ impl FortAdapter for BlendSupplyAdapter {
         .publish(&env);
 
         Ok(Outcome {
-            kind,
-            // For a supply this is the asset the position is denominated in, not
-            // a token that was delivered — `kind` is what says which. Before
-            // `kind` existed this field was the only thing a caller had, and
-            // `token_out == token_in` read as "the input came back", which is
-            // exactly the misreading ADR-023 removes.
+            kind: ValueKind::Position,
             token_out: token_in,
             amount_out: produced,
         })
